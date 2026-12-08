@@ -215,6 +215,7 @@ function saveLocal(){if(CLOUD)return;try{localStorage.setItem('nw',JSON.stringif
 function loadLocal(){try{var j=JSON.parse(localStorage.getItem('nw')||'null');if(j&&j.cfg){S.cfg=j.cfg;S.cfg.tarif=normT(S.cfg.tarif);S.tx=j.tx||[];S.ex=j.ex||[];S.ut=j.ut||[]}}catch(e){}}
 function fbErr(e){var c=e&&e.code||'';toast(c==='permission-denied'?'Akses ditolak: periksa email dan Rules Firestore':(e&&e.message)||'Terjadi kesalahan')}
 function cloudSave(){if(!FS)return;var c=S.cfg,cf={tarif:c.tarif,kar:c.kar,wa:c.wa||'',kasir:c.kasir||'',kas:c.kas||{},promo:c.promo||{on:false,n:10},extra:c.extra||[],cat:c.cat||{}},sb={sabun:c.sabun};
+  cf=JSON.parse(JSON.stringify(cf));sb=JSON.parse(JSON.stringify(sb));
   if(ROLE==='owner')FS.doc('nw/cfg').set(cf).catch(fbErr);
   FS.doc('nw/sabun').set(sb).catch(fbErr)}
 function saveCfg(){if(CLOUD)cloudSave();else saveLocal();render()}
@@ -480,7 +481,7 @@ function strukBox(){
    +'<a class="btn full" style="display:block;text-align:center;text-decoration:none" href="'+url+'" target="_blank" rel="noopener">Kirim struk ke WhatsApp</a>'
    +'<div class="row" style="margin-top:10px"><button class="btn sec" data-a="cetak">Cetak</button><button class="btn sec" data-a="tutup">Tutup</button></div></div>';
 }
-function normT(t){return DEF.tarif.map(function(d){var s=(t||[]).filter(function(x){return x.id===d.id})[0];return s?{id:d.id,nama:d.nama,harga:d.man?0:(Number(s.harga)||0),tp:d.tp,man:d.man}:d})}
+function normT(t){return DEF.tarif.map(function(d){var s=(t||[]).filter(function(x){return x.id===d.id})[0];return s?(d.man?{id:d.id,nama:d.nama,harga:0,tp:d.tp,man:true}:{id:d.id,nama:d.nama,harga:Number(s.harga)||0,tp:d.tp}):d})}
 function exSum(){return S.ex.filter(inP).reduce(function(a,e){return a+e.jml},0)}
 function addEx(e){S.ex.push(e);if(CLOUD)FS.collection('ex').doc(e.id).set(e).catch(fbErr);else saveLocal();render()}
 function delEx(id){S.ex=S.ex.filter(function(t){return t.id!==id});if(CLOUD)FS.collection('ex').doc(id).delete().catch(fbErr);else saveLocal();render()}
