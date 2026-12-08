@@ -199,6 +199,7 @@ document.addEventListener('input',function(e){var el=e.target;if(!el.classList||
   var i=0,c=0;while(i<f.length&&c<nb){if(/\d/.test(f[i]))c++;i++}try{el.setSelectionRange(i,i)}catch(x){}},true);
 function kw(t,k){return t.kid===k.id?(t.kid2?0.5:1):(t.kid2===k.id?0.5:0)}
 function fn(n){return String(Math.round(n*10)/10).replace('.',',')}
+function wu(t,k){var w=kw(t,k);if(!w)return 0;var b=t.promo?t.hb:t.harga;if(!t.kid2)return b;var o=S.cfg.kar.filter(function(x){return x.id===(t.kid===k.id?t.kid2:t.kid)})[0],pm=k.persen||0,po=o?(o.persen||0):0;if(pm<=0)return 0;return Math.floor(b*0.5*pm/(pm+po)/1000+1e-9)*1000*100/pm}
 function kn2(t){var a=kname(t.kid,t.kn);return t.kid2?a+' & '+kname(t.kid2,t.kn2):a}
 function isW(t){return t.jn!=='Tambah angin'}
 function p2(n){return n<10?'0'+n:''+n}
@@ -270,7 +271,7 @@ function spHtml(){
 function RL(n){return n<0?'− '+R(-n):R(n)}
 function kasCalc(tgl){var P=S.tx.filter(function(t){return t.tgl===tgl}),tn=0,qr=0,tf=0,up=0,bi=0,kb=0,ut=0;
   P.forEach(function(t){var y=t.pay||'tunai';if(y==='qris')qr+=t.harga;else if(y==='transfer')tf+=t.harga;else tn+=t.harga});
-  S.cfg.kar.forEach(function(k){var s=0;P.forEach(function(t){var w=kw(t,k);if(w)s+=w*(t.promo?t.hb:t.harga)});up+=s*(k.persen||0)/100;(k.kasbon||[]).forEach(function(x){if(x.tgl===tgl)kb+=x.jml})});
+  S.cfg.kar.forEach(function(k){var s=0;P.forEach(function(t){var w=kw(t,k);if(w)s+=wu(t,k)});up+=s*(k.persen||0)/100;(k.kasbon||[]).forEach(function(x){if(x.tgl===tgl)kb+=x.jml})});
   S.ex.forEach(function(e){if(e.tgl===tgl)bi+=e.jml});
   (S.ut||[]).forEach(function(u){if(u.tgl===tgl)ut+=u.harga});
   var tot=tn+qr+tf;return {tn:tn,qr:qr,tf:tf,tot:tot,up:up,bi:bi,kb:kb,ut:ut,laba:tot-up-bi,n:P.length}}
@@ -313,15 +314,15 @@ function discRow(t){return t.disk>0?'<div class="rw"><span>'+(t.promo?'Promo cuc
 function perLabel(){var d=new Date();return ui.per==='day'?'Hari ini ('+ymd(d)+')':ui.per==='month'?d.toLocaleDateString('id-ID',{month:'long',year:'numeric'}):'Semua waktu'}
 function karMsg(k,n,sm,u){var up=u*(k.persen||0)/100,kb=kbSum(k);
   var tx=['*Penghasilan - Nath Wash*','Sistem bagi hasil '+(k.persen||0)+'%','Nama: '+k.nama,'Periode: '+perLabel(),'--------------------------------'];
-  var ns=0,nb=0,JB2={},JB={};S.tx.filter(function(t){return kw(t,k)>0&&inP(t)&&isW(t)}).forEach(function(t){var w=kw(t,k),b=w*((t.promo?t.hb:t.harga)-(t.promo?0:(t.ad||0))),q;if(t.kid2){nb++;var me=t.kid===k.id,fr=me?kname(t.kid2,t.kn2):kname(t.kid,t.kn),ky=t.jn+'|'+fr;q=JB2[ky]||(JB2[ky]={j:t.jn,f:fr,n:0,s:0})}else{ns++;q=JB[t.jn]||(JB[t.jn]={n:0,s:0})}q.n++;q.s+=b});tx.push('Jumlah cuci: '+(nb?(ns?ns+' sendiri + '+nb+' berdua':nb+' berdua'):ns));Object.keys(JB).forEach(function(n3){tx.push('- '+n3+' '+JB[n3].n+'x: '+R(JB[n3].s*(k.persen||0)/100))});Object.keys(JB2).forEach(function(ky){var q=JB2[ky];tx.push('- '+q.j+' '+q.n+'x berdua ('+q.f+'): '+R(q.s*(k.persen||0)/100))});
-  var TB={};S.tx.filter(function(t){return kw(t,k)>0&&inP(t)}).forEach(function(t){var w=kw(t,k);if(!isW(t)){var q=TB[t.jn]||(TB[t.jn]={n:0,s:0});q.n++;q.s+=w*t.harga}(t.add||[]).forEach(function(x){var q=TB[x.n]||(TB[x.n]={n:0,s:0});q.n++;q.s+=w*x.h})});
+  var ns=0,nb=0,JB2={},JB={};S.tx.filter(function(t){return kw(t,k)>0&&inP(t)&&isW(t)}).forEach(function(t){var w=kw(t,k),b=t.kid2?wu(t,k):((t.promo?t.hb:t.harga)-(t.promo?0:(t.ad||0))),q;if(t.kid2){nb++;var me=t.kid===k.id,fr=me?kname(t.kid2,t.kn2):kname(t.kid,t.kn),ky=t.jn+'|'+fr;q=JB2[ky]||(JB2[ky]={j:t.jn,f:fr,n:0,s:0})}else{ns++;q=JB[t.jn]||(JB[t.jn]={n:0,s:0})}q.n++;q.s+=b});tx.push('Jumlah cuci: '+(nb?(ns?ns+' sendiri + '+nb+' berdua':nb+' berdua'):ns));Object.keys(JB).forEach(function(n3){tx.push('- '+n3+' '+JB[n3].n+'x: '+R(JB[n3].s*(k.persen||0)/100))});Object.keys(JB2).forEach(function(ky){var q=JB2[ky];tx.push('- '+q.j+' '+q.n+'x berdua ('+q.f+'): '+R(q.s*(k.persen||0)/100))});
+  var TB={};S.tx.filter(function(t){return kw(t,k)>0&&inP(t)}).forEach(function(t){var w=kw(t,k);if(!isW(t)){var q=TB[t.jn]||(TB[t.jn]={n:0,s:0});q.n++;q.s+=wu(t,k)}if(!t.kid2)(t.add||[]).forEach(function(x){var q=TB[x.n]||(TB[x.n]={n:0,s:0});q.n++;q.s+=x.h})});
   var TK=Object.keys(TB);if(TK.length){tx.push('Tambahan:');TK.forEach(function(n2){tx.push('- '+n2+' '+fn(TB[n2].n)+'x: '+R(TB[n2].s*(k.persen||0)/100))})}
   tx.push('Upah: '+R(up));
   if(kb>0)tx.push('Kasbon dipotong: -'+R(kb));tx.push('*Diterima bersih: '+R(up-kb)+'*');return tx.join('\n')}
 function karLap(k,n,sm,u){if(!k.wa)return '';
   return '<a class="btn sec sm" style="display:inline-block;text-decoration:none;margin-top:8px" href="https://wa.me/'+waNum(k.wa)+'?text='+encodeURIComponent(karMsg(k,n,sm,u))+'" target="_blank" rel="noopener">Kirim ke WA '+esc(k.nama)+'</a>'}
 function karRekap(P){if(!S.cfg.kar.length)return '';var tx=['*Rekap Penghasilan Karyawan - Nath Wash*','Periode: '+perLabel(),'--------------------------------'],tot=0;
-  S.cfg.kar.forEach(function(k){var n=0,s=0,u=0;P.forEach(function(t){var w=kw(t,k);if(w){if(isW(t))n++;s+=w*t.harga;u+=w*(t.promo?t.hb:t.harga)}});var up=u*(k.persen||0)/100,kb=kbSum(k),net=up-kb;tot+=net;tx.push(k.nama+': '+fn(n)+' cuci, '+(kb>0?'upah '+R(up)+', kasbon -'+R(kb)+' = *'+R(net)+'*':'upah *'+R(up)+'*'))});
+  S.cfg.kar.forEach(function(k){var n=0,s=0,u=0;P.forEach(function(t){var w=kw(t,k);if(w){if(isW(t))n++;s+=w*t.harga;u+=wu(t,k)}});var up=u*(k.persen||0)/100,kb=kbSum(k),net=up-kb;tot+=net;tx.push(k.nama+': '+fn(n)+' cuci, '+(kb>0?'upah '+R(up)+', kasbon -'+R(kb)+' = *'+R(net)+'*':'upah *'+R(up)+'*'))});
   tx.push('--------------------------------');tx.push('*Total diterima karyawan: '+R(tot)+'*');
   return '<a class="btn full" style="display:block;text-align:center;text-decoration:none;margin-bottom:12px" href="https://wa.me/'+waNum(S.cfg.wa)+'?text='+encodeURIComponent(tx.join('\n'))+'" target="_blank" rel="noopener">Kirim rekap semua karyawan ke WA saya</a>'}
 function kname(id,fb){var k=S.cfg.kar.filter(function(x){return x.id===id})[0];return k?k.nama:(fb||'–')}
@@ -348,7 +349,7 @@ function viewRing(){
   var P=S.tx.filter(inP),tot=0,m=0,mo=0,ms=0,mos=0,by={},xa={};
   P.forEach(function(t){tot+=t.harga;var bs=t.harga-(t.ad||0);if(t.tp==='motor'){m++;ms+=bs}else if(t.tp==='mobil'){mo++;mos+=bs}var b=by[t.jn]||(by[t.jn]={n:0,s:0});b.n++;b.s+=bs;(t.add||[]).forEach(function(x){var q=xa[x.n]||(xa[x.n]={n:0,s:0});q.n++;q.s+=x.h})});
   var tkb=0;S.cfg.kar.forEach(function(k){tkb+=kbSum(k)});
-  var upah=0;S.cfg.kar.forEach(function(k){var s=0;P.forEach(function(t){var w=kw(t,k);if(w)s+=w*(t.promo?t.hb:t.harga)});upah+=s*(k.persen||0)/100});
+  var upah=0;S.cfg.kar.forEach(function(k){var s=0;P.forEach(function(t){var w=kw(t,k);if(w)s+=wu(t,k)});upah+=s*(k.persen||0)/100});
   var ex=exSum(),nd=new Date(),cm=ymd(nd).slice(0,7),pd=new Date(nd.getFullYear(),nd.getMonth()-1,1),pm=ymd(pd).slice(0,7),cs=0,ps=0,cn=0,pn=0;
   S.tx.forEach(function(t){var m=t.tgl.slice(0,7);if(m===cm){cs+=t.harga;if(isW(t))cn++}else if(m===pm){ps+=t.harga;if(isW(t))pn++}});
   var pc=ps>0?Math.round((cs-ps)/ps*100):null,bl=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'],mx2=Math.max(cs,ps,1);
@@ -416,7 +417,7 @@ function kbBox(k){var q=ui.kb[k.id]||{},L=(k.kasbon||[]).filter(inP).sort(functi
 function viewKar(){
   var P=S.tx.filter(inP);
   var h='<div class="chips">'+[['day','Hari ini'],['month','Bulan ini'],['all','Semua']].map(function(c){return '<button class="chip'+(ui.per===c[0]?' on':'')+'" data-a="per" data-v="'+c[0]+'">'+c[1]+'</button>'}).join('')+'</div><h2>Karyawan &amp; pendapatan</h2>'+karRekap(P);
-  h+=S.cfg.kar.length?S.cfg.kar.map(function(k){var n=0,s=0,u=0;P.forEach(function(t){var w=kw(t,k);if(w){if(isW(t))n++;s+=w*t.harga;u+=w*(t.promo?t.hb:t.harga)}});return '<div class="card"><div class="item" style="border:0;padding:0 0 6px"><div style="display:flex;gap:12px;align-items:center"><div class="av">'+esc(k.nama.charAt(0).toUpperCase())+'</div><div>'+esc(k.nama)+'<small>'+fn(n)+' cucian</small></div></div><div class="r">'+R(u*(k.persen||0)/100)+'<small>upah '+(k.persen||0)+'%</small></div></div>'+(kbSum(k)>0?'<div class="item" style="border:0;padding:0 0 6px"><span>Kasbon dipotong</span><span class="r" style="color:var(--warn)">− '+R(kbSum(k))+'</span></div><div class="item" style="border:0;padding:0 0 6px"><span><b>Diterima bersih</b></span><span class="r">'+R(u*(k.persen||0)/100-kbSum(k))+'</span></div>':'')+karLap(k,n,s,u)+dt('k'+k.id,'Atur, kasbon &amp; WA',''+'<label>Bagi hasil upah (%)</label><div class="row"><input type="number" inputmode="decimal" data-f="persen:'+k.id+'" value="'+(k.persen||0)+'"><button class="btn del sm" data-a="delkar" data-v="'+k.id+'">'+(ui.del===k.id?'Yakin?':'Hapus')+'</button></div>'+'<label>Nomor WA karyawan (untuk kirim penghasilan)</label><input type="tel" inputmode="tel" data-f="kwa:'+k.id+'" placeholder="Contoh: 08123456789" value="'+esc(k.wa||'')+'">'+kbBox(k))+'</div>'}).join(''):'<div class="card empty">Belum ada karyawan. Tambahkan di bawah.</div>';
+  h+=S.cfg.kar.length?S.cfg.kar.map(function(k){var n=0,s=0,u=0;P.forEach(function(t){var w=kw(t,k);if(w){if(isW(t))n++;s+=w*t.harga;u+=wu(t,k)}});return '<div class="card"><div class="item" style="border:0;padding:0 0 6px"><div style="display:flex;gap:12px;align-items:center"><div class="av">'+esc(k.nama.charAt(0).toUpperCase())+'</div><div>'+esc(k.nama)+'<small>'+fn(n)+' cucian</small></div></div><div class="r">'+R(u*(k.persen||0)/100)+'<small>upah '+(k.persen||0)+'%</small></div></div>'+(kbSum(k)>0?'<div class="item" style="border:0;padding:0 0 6px"><span>Kasbon dipotong</span><span class="r" style="color:var(--warn)">− '+R(kbSum(k))+'</span></div><div class="item" style="border:0;padding:0 0 6px"><span><b>Diterima bersih</b></span><span class="r">'+R(u*(k.persen||0)/100-kbSum(k))+'</span></div>':'')+karLap(k,n,s,u)+dt('k'+k.id,'Atur, kasbon &amp; WA',''+'<label>Bagi hasil upah (%)</label><div class="row"><input type="number" inputmode="decimal" data-f="persen:'+k.id+'" value="'+(k.persen||0)+'"><button class="btn del sm" data-a="delkar" data-v="'+k.id+'">'+(ui.del===k.id?'Yakin?':'Hapus')+'</button></div>'+'<label>Nomor WA karyawan (untuk kirim penghasilan)</label><input type="tel" inputmode="tel" data-f="kwa:'+k.id+'" placeholder="Contoh: 08123456789" value="'+esc(k.wa||'')+'">'+kbBox(k))+'</div>'}).join(''):'<div class="card empty">Belum ada karyawan. Tambahkan di bawah.</div>';
   h+=dt('tk','Tambah karyawan','<label>Nama</label><input id="kn" placeholder="Nama karyawan"><label>Bagi hasil upah (%) dari harga cucian</label><input id="kp" type="number" inputmode="decimal" value="40"><button class="btn full" data-a="addkar">Tambah</button>',!S.cfg.kar.length);
   return h;
 }
